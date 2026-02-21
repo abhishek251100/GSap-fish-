@@ -10,15 +10,58 @@ type Stop = {
   logo: string;
   rank: number;
   position: number;
+  summary: string;
 };
 
 const STOPS: Stop[] = [
-  { id: 'stop-0', brand: 'Volkswagen', logo: 'VW', rank: 1, position: 0.08 },
-  { id: 'stop-1', brand: 'Renault', logo: 'R', rank: 1, position: 0.22 },
-  { id: 'stop-2', brand: 'BMW', logo: 'BMW', rank: 2, position: 0.38 },
-  { id: 'stop-3', brand: 'Rivian', logo: 'RVN', rank: 2, position: 0.55 },
-  { id: 'stop-4', brand: 'Volvo', logo: 'VOLVO', rank: 2, position: 0.72 },
-  { id: 'stop-5', brand: 'Tesla', logo: 'T', rank: 3, position: 0.9 },
+  {
+    id: 'stop-0',
+    brand: 'Volkswagen',
+    logo: 'VW',
+    rank: 1,
+    position: 0.08,
+    summary: 'High influence in battery sourcing policy and one of the most visible leaders in this campaign.',
+  },
+  {
+    id: 'stop-1',
+    brand: 'Renault',
+    logo: 'R',
+    rank: 1,
+    position: 0.22,
+    summary: 'Strong regional EV momentum makes this checkpoint key for scaling responsible material commitments.',
+  },
+  {
+    id: 'stop-2',
+    brand: 'BMW',
+    logo: 'BMW',
+    rank: 2,
+    position: 0.38,
+    summary: 'A premium segment player whose sourcing decisions ripple across supplier ecosystems.',
+  },
+  {
+    id: 'stop-3',
+    brand: 'Rivian',
+    logo: 'RVN',
+    rank: 2,
+    position: 0.55,
+    summary: 'Fast growth means high leverage now. Early commitments can set long-term clean-supply standards.',
+  },
+  {
+    id: 'stop-4',
+    brand: 'Volvo',
+    logo: 'VOLVO',
+    rank: 2,
+    position: 0.72,
+    summary: 'Sustainability-first narrative with room to push even harder on explicit deep-sea exclusion.',
+  },
+  {
+    id: 'stop-5',
+    brand: 'Tesla',
+    logo: 'T',
+    rank: 3,
+    position: 0.9,
+    summary: 'Largest EV scale in this journey; a public position here shifts expectations for the whole market.',
+  },
 ];
 
 type CreatureType = 'shark' | 'whale' | 'dolphin' | 'angler' | 'jelly' | 'squid';
@@ -48,6 +91,7 @@ export const App: React.FC = () => {
   const dotRef = useRef<HTMLDivElement | null>(null);
   const [activeStop, setActiveStop] = useState(0);
   const [reachedStop, setReachedStop] = useState(0);
+  const [openStopIndex, setOpenStopIndex] = useState<number | null>(null);
   const [points, setPoints] = useState<{ x: number; y: number }[]>([]);
 
   useLayoutEffect(() => {
@@ -165,13 +209,8 @@ export const App: React.FC = () => {
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
-  const jumpToStop = (index: number) => {
-    const section = document.querySelector('.story-scroll') as HTMLElement | null;
-    if (!section) return;
-    const sectionTop = section.getBoundingClientRect().top + window.scrollY;
-    const distance = section.offsetHeight - window.innerHeight;
-    const targetY = sectionTop + distance * STOPS[index].position;
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  const openStopPanel = (index: number) => {
+    setOpenStopIndex(index);
   };
 
   const getOffset = (index: number) => {
@@ -306,7 +345,10 @@ export const App: React.FC = () => {
                     top: `${(point.y / 600) * 100}%`,
                     transform: `translate(calc(-50% + ${getOffset(idx).dx}px), calc(-50% + ${getOffset(idx).dy}px))`,
                   }}
-                  onClick={() => jumpToStop(idx)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    openStopPanel(idx);
+                  }}
                   aria-label={`Go to ${STOPS[idx].brand}`}
                 >
                   <span className="checkpoint-ring" />
@@ -316,6 +358,30 @@ export const App: React.FC = () => {
               </React.Fragment>
             ))}
           </div>
+
+          {openStopIndex !== null && (
+            <div className="stop-panel-backdrop" onClick={() => setOpenStopIndex(null)}>
+              <aside
+                className="stop-panel"
+                onClick={(event) => event.stopPropagation()}
+                role="dialog"
+                aria-label={`${STOPS[openStopIndex].brand} details`}
+              >
+                <button
+                  type="button"
+                  className="stop-panel-close"
+                  onClick={() => setOpenStopIndex(null)}
+                  aria-label="Close details panel"
+                >
+                  ×
+                </button>
+                <span className="stop-panel-rank">Rank {STOPS[openStopIndex].rank}</span>
+                <div className="stop-panel-logo">{STOPS[openStopIndex].logo}</div>
+                <h3>{STOPS[openStopIndex].brand}</h3>
+                <p>{STOPS[openStopIndex].summary}</p>
+              </aside>
+            </div>
+          )}
 
           <div className="controls">
             <button type="button" onClick={() => moveStop(-1)}>
